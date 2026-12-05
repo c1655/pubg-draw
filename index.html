@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0f13" />
+<meta name="description" content="PUBG 罚钱抽签：抽中哪一项惩罚，该项数据最低的人发 5 毛。" />
+<title>PUBG 罚钱抽签</title>
+<style>
+  :root{
+    --bg:#0d0f13;
+    --panel:#161a21;
+    --panel-2:#1d222b;
+    --line:#2a313d;
+    --text:#e8ecf2;
+    --dim:#8b95a5;
+    --gold:#f0a500;
+    --gold-2:#ffc033;
+    --danger:#e5484d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(240,165,0,.10), transparent 60%),
+      radial-gradient(800px 400px at 50% 110%, rgba(229,72,77,.06), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:28px 18px 40px;
+    min-height:100%;
+  }
+  main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:22px}
+  header{text-align:center}
+  h1{
+    margin:0;
+    font-size:26px;
+    letter-spacing:.5px;
+    font-weight:800;
+    background:linear-gradient(180deg,#fff,#f0a500);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:8px 0 0;color:var(--dim);font-size:13px;line-height:1.6}
+  .cards{display:flex;flex-direction:column;gap:12px}
+  .card{
+    position:relative;
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    overflow:hidden;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:16px;
+    background:linear-gradient(90deg,transparent,rgba(240,165,0,.10),transparent);
+    opacity:0;transition:opacity .2s;pointer-events:none;
+  }
+  .card.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 30px rgba(240,165,0,.18);transform:scale(1.02)}
+  .card.active::after{opacity:1}
+  .card.win{
+    border-color:var(--gold-2);
+    background:linear-gradient(180deg,#2a2110,#1d1a10);
+    box-shadow:0 0 0 1px var(--gold-2),0 10px 40px rgba(240,165,0,.28);
+  }
+  .emoji{
+    width:52px;height:52px;flex:none;display:grid;place-items:center;
+    font-size:26px;border-radius:12px;background:#0e1116;border:1px solid var(--line);
+  }
+  .meta{flex:1;min-width:0}
+  .name{font-size:16px;font-weight:700;letter-spacing:.3px}
+  .tip{margin-top:3px;font-size:12px;color:var(--dim)}
+  input.player{
+    margin-top:8px;width:100%;
+    background:#0e1116;border:1px solid var(--line);border-radius:9px;
+    color:var(--text);padding:8px 10px;font-size:14px;outline:none;
+  }
+  input.player:focus{border-color:var(--gold)}
+  .btn{
+    border:none;border-radius:14px;cursor:pointer;font-family:inherit;
+    font-weight:800;letter-spacing:2px;transition:transform .1s,filter .15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-draw{
+    height:58px;font-size:20px;color:#1a1206;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));
+    box-shadow:0 8px 24px rgba(240,165,0,.25),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .btn-draw:disabled{filter:grayscale(.6);opacity:.7;cursor:default}
+  .result{
+    background:linear-gradient(180deg,var(--panel),#12151b);
+    border:1px solid var(--line);border-radius:16px;padding:18px;
+    display:flex;flex-direction:column;gap:12px;
+    animation:pop .3s ease;
+  }
+  .hidden{display:none!important}
+  .result .label{font-size:12px;color:var(--dim);letter-spacing:2px}
+  .result .big{font-size:22px;font-weight:800}
+  .result .who{font-size:18px;font-weight:800;color:var(--gold-2);word-break:break-all}
+  .result .tag{
+    display:inline-block;padding:4px 10px;border-radius:9px;
+    background:rgba(229,72,77,.12);color:#ff8b8f;border:1px solid rgba(229,72,77,.35);
+    font-size:13px;font-weight:700;width:fit-content;
+  }
+  .meta-row{
+    display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim);
+    border-top:1px solid var(--line);padding-top:12px;
+  }
+  .code{font-family:ui-monospace,Consolas,monospace;color:#cfd6e2}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-ghost{
+    flex:1;min-width:96px;height:46px;font-size:14px;color:var(--text);
+    background:#161a21;border:1px solid var(--line);letter-spacing:1px;
+  }
+  .btn-ghost:hover{border-color:var(--gold)}
+  footer{text-align:center;color:#5c6573;font-size:11px;line-height:1.7;margin-top:4px}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:#1d222b;border:1px solid var(--line);color:var(--text);
+    padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;
+    transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @keyframes pop{0%{transform:scale(.94);opacity:.4}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PUBG 罚钱抽签</h1>
+    <p class="sub">打完看结算数据，抽中哪一项，这一项数据最低的人就发 5 毛</p>
+  </header>
+
+  <section class="cards" id="cards">
+    <div class="card" data-index="0">
+      <div class="emoji">🎯</div>
+      <div class="meta">
+        <div class="name">击杀最少</div>
+        <div class="tip">本局击杀数最低的人</div>
+        <input class="player" data-index="0" placeholder="谁最少？（可留空）" maxlength="12" autocomplete="off" />
+      </div>
+    </div>
+    <div class="card" data-index="1">
+      <div class="emoji">🤝</div>
+      <div class="meta">
+        <div class="name">助攻最少</div>
+        <div class="tip">本局助攻数最低的人</div>
+        <input class="player" data-index="1" placeholder="谁最少？（可留空）" maxlength="12" autocomplete="off" />
+      </div>
+    </div>
+    <div class="card" data-index="2">
+      <div class="emoji">💥</div>
+      <div class="meta">
+        <div class="name">伤害最少</div>
+        <div class="tip">本局伤害值最低的人</div>
+        <input class="player" data-index="2" placeholder="谁最少？（可留空）" maxlength="12" autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <button class="btn btn-draw" id="drawBtn">开 抽</button>
+
+  <section class="result hidden" id="result">
+    <div class="label">本局抽中</div>
+    <div class="big" id="rName">—</div>
+    <div class="who" id="rWho"></div>
+    <div class="tag" id="rTag">发 5 毛</div>
+    <div class="meta-row">
+      <span>时间 <span class="code" id="rTime">—</span></span>
+      <span>抽签码 <span class="code" id="rCode">—</span></span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="copyLink">复制链接</button>
+      <button class="btn btn-ghost" id="copyText">复制结果</button>
+      <button class="btn btn-ghost" id="again">再来一局</button>
+    </div>
+  </section>
+
+  <footer>
+    抽签结果会写进链接，谁打开都看到同一个结果<br />
+    把链接发到群里，全员同步核对
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var NAMES = ['击杀最少', '助攻最少', '伤害最少'];
+  var $ = function(id){ return document.getElementById(id); };
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('input.player'));
+  var drawBtn = $('drawBtn');
+  var resultBox = $('result');
+  var busy = false;
+
+  // ---------- 编码 / 解码：把结果塞进链接 ----------
+  function encode(obj){
+    var json = JSON.stringify(obj);
+    var b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decode(str){
+    try{
+      var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      var json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    }catch(e){ return null; }
+  }
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 1600);
+  }
+  function fmtTime(ts){
+    var d = new Date(ts);
+    function p(n){ return String(n).padStart(2, '0'); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function codeHex(n){
+    return (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  }
+
+  // ---------- 公平随机：拒绝采样，三项严格等概率 ----------
+  function fairRandom3(){
+    var buf = new Uint32Array(1);
+    var MAX = 0xFFFFFFFF;
+    var LIMIT = MAX - (MAX % 3);
+    var x;
+    do{
+      crypto.getRandomValues(buf);
+      x = buf[0];
+    }while(x >= LIMIT);
+    return { value: x, index: x % 3 };
+  }
+
+  // ---------- 渲染结果 ----------
+  function renderResult(data, opts){
+    var names = data.n || ['', '', ''];
+    var idx = data.p | 0;
+    $('rName').textContent = NAMES[idx];
+    var who = (names[idx] || '').trim();
+    $('rWho').textContent = who || '该项数据最低的人';
+    $('rTag').textContent = '发 5 毛';
+    $('rTime').textContent = fmtTime(data.t);
+    $('rCode').textContent = codeHex(data.c || 0);
+    inputs.forEach(function(inp, i){ inp.value = names[i] || ''; });
+    cards.forEach(function(c, i){
+      c.classList.remove('active');
+      c.classList.toggle('win', i === idx);
+    });
+    resultBox.classList.remove('hidden');
+    drawBtn.textContent = '再 抽 一 次';
+    drawBtn.disabled = false;
+    busy = false;
+    if(opts && opts.scroll){
+      setTimeout(function(){
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 30);
+    }
+  }
+
+  // ---------- 抽签 ----------
+  function startDraw(){
+    if(busy) return;
+    busy = true;
+    resultBox.classList.add('hidden');
+    cards.forEach(function(c){ c.classList.remove('win', 'active'); });
+    drawBtn.disabled = true;
+    drawBtn.textContent = '抽 签 中…';
+
+    var r = fairRandom3();
+    var names = inputs.map(function(i){ return i.value.trim(); });
+    var data = { v: 1, t: Date.now(), n: names, p: r.index, c: r.value };
+
+    // 动画：快速轮换高亮，逐渐变慢，最后停在结果上
+    var seq = [];
+    var total = 12 + r.index;
+    for(var k = 0; k < total; k++) seq.push(k % 3);
+    if(seq[seq.length - 1] !== r.index) seq.push(r.index);
+
+    var delay = 70;
+    var i = 0;
+    function tick(){
+      cards.forEach(function(c){ c.classList.remove('active'); });
+      cards[seq[i]].classList.add('active');
+      i++;
+      if(i < seq.length){
+        delay = Math.min(delay * 1.16, 220);
+        setTimeout(tick, delay);
+      }else{
+        setTimeout(function(){
+          history.replaceState(null, '', '#' + encode(data));
+          renderResult(data, { scroll: true });
+        }, 380);
+      }
+    }
+    tick();
+  }
+
+  // ---------- 从链接恢复同一个结果 ----------
+  function loadFromHash(){
+    var h = location.hash || '';
+    var m = h.match(/^#(.+)$/);
+    if(!m) return false;
+    var data = decode(m[1]);
+    if(!data || typeof data.p !== 'number' || [0, 1, 2].indexOf(data.p) < 0) return false;
+    if(!data.t) data.t = Date.now();
+    renderResult(data, { scroll: false });
+    return true;
+  }
+
+  // ---------- 复制 ----------
+  function copy(text, okMsg){
+    function done(){ toast(okMsg || '已复制'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    }else{
+      fallbackCopy(text); done();
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    ta.remove();
+  }
+
+  function buildText(){
+    var data = decode(location.hash.replace(/^#/, ''));
+    if(!data) return '';
+    var idx = data.p | 0;
+    var who = (data.n && data.n[idx] || '').trim();
+    var line = who
+      ? '本局罚：' + NAMES[idx] + ' —— ' + who + ' 发 5 毛'
+      : '本局罚：' + NAMES[idx] + '，该项最低的人发 5 毛';
+    return [
+      '【PUBG 罚钱抽签】',
+      line,
+      '时间：' + fmtTime(data.t),
+      '抽签码：' + codeHex(data.c || 0),
+      '结果链接：' + location.href
+    ].join('\n');
+  }
+
+  // ---------- 事件 ----------
+  drawBtn.addEventListener('click', startDraw);
+
+  $('again').addEventListener('click', function(){
+    history.replaceState(null, '', location.pathname + location.search);
+    resultBox.classList.add('hidden');
+    cards.forEach(function(c){ c.classList.remove('win', 'active'); });
+    drawBtn.textContent = '开 抽';
+    drawBtn.disabled = false;
+    busy = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  $('copyLink').addEventListener('click', function(){
+    if(!location.hash || location.hash === '#'){ toast('先抽一次'); return; }
+    copy(location.href, '链接已复制，发群里吧');
+  });
+
+  $('copyText').addEventListener('click', function(){
+    var t = buildText();
+    if(!t){ toast('先抽一次'); return; }
+    copy(t, '结果已复制');
+  });
+
+  window.addEventListener('hashchange', function(){ loadFromHash(); });
+
+  loadFromHash();
+})();
+</script>
+</body>
+</html>
