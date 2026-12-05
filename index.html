@@ -108,12 +108,13 @@
     box-shadow:0 2px 6px rgba(0,0,0,.04),0 24px 60px -24px rgba(0,0,0,.18);
     position:relative;
   }
-  .r-label,.r-name,.r-amount,.r-meta,.actions{
+  .r-label,.r-name,.r-amount,.r-joke,.r-meta,.actions{
     animation:fadeUp .55s cubic-bezier(.16,1,.3,1) both;
   }
   .r-label{animation-delay:.12s}
   .r-name{animation-delay:.18s}
   .r-amount{animation-delay:.24s}
+  .r-joke{animation-delay:.27s}
   .r-meta{animation-delay:.30s}
   .actions{animation-delay:.36s}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -145,6 +146,10 @@
   .r-amount{
     margin-top:4px;
     font-size:24px;font-weight:600;color:var(--red);letter-spacing:.02em;
+  }
+  .r-joke{
+    margin-top:10px;
+    font-size:13px;font-weight:600;letter-spacing:3px;color:var(--muted);
   }
   .r-meta{
     margin-top:16px;
@@ -208,6 +213,7 @@
     <div class="r-label">本局抽中</div>
     <div class="r-name" id="rName">—</div>
     <div class="r-amount" id="rAmount">¥ 0.50</div>
+    <div class="r-joke">玩不起没爹</div>
     <div class="r-meta">
       <span>时间 <span class="mono" id="rTime">—</span></span>
       <span>校验码 <span class="mono" id="rCode">—</span></span>
@@ -372,6 +378,7 @@
       '事由：' + NAMES[idx] + '（' + CODE_NAMES[idx] + '）',
       '对象：该项数据最低的人',
       '金额：¥0.50',
+      '玩不起没爹',
       '时间：' + fmtTime(data.t),
       '校验码：' + codeHex(data.c || 0),
       '链接：' + location.href
