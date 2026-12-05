@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#F5F5F7" />
-<meta name="description" content="PUBG 罚钱抽签：抽中哪一项惩罚，该项数据最低的人发 5 毛。" />
-<title>本局罚款单 · PUBG</title>
+<meta name="description" content="PUBG 抽签工具：罚钱抽签 + 双枪抽签。" />
+<title>PUBG 抽签 · 罚钱 / 配枪</title>
 <style>
   :root{
     --bg:#F5F5F7;
@@ -14,10 +14,7 @@
     --muted:#86868B;
     --line:#E5E5EA;
     --fill:#F2F2F7;
-    --blue:#1D1D1F;
     --red:#D70015;
-    --orange:#FF9500;
-    --green:#34C759;
     --dot0:#C7C7CC;
     --dot1:#AEAEB2;
     --dot2:#8E8E93;
@@ -30,101 +27,87 @@
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
     -webkit-font-smoothing:antialiased;
     display:flex;justify-content:center;
-    padding:44px 20px 56px;
+    padding:28px 20px 56px;
   }
-  main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:28px}
+  main{width:100%;max-width:560px;display:flex;flex-direction:column;gap:24px}
+
+  /* 分段控件 */
+  .tabs{
+    display:flex;gap:4px;background:var(--fill);
+    border-radius:999px;padding:4px;
+  }
+  .tab{
+    flex:1;border:none;background:transparent;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:600;color:var(--muted);
+    padding:10px 8px;border-radius:999px;
+    transition:background .2s,color .2s,box-shadow .2s;
+  }
+  .tab.active{
+    background:#fff;color:var(--ink);
+    box-shadow:0 1px 3px rgba(0,0,0,.10),0 1px 1px rgba(0,0,0,.04);
+  }
 
   header{text-align:center;padding:0 6px}
-  .kicker{
-    font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);
-    font-weight:600;
-  }
-  h1{
-    margin:12px 0 0;
-    font-size:clamp(36px,10.5vw,52px);
-    font-weight:700;
-    letter-spacing:-.03em;
-    line-height:1.06;
-  }
+  .kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{margin:12px 0 0;font-size:clamp(34px,10vw,50px);font-weight:700;letter-spacing:-.03em;line-height:1.06}
   h1 em{font-style:normal;color:var(--red)}
   .sub{margin:14px auto 0;color:var(--muted);font-size:15px;line-height:1.6;max-width:30em}
 
+  .hidden{display:none!important}
+
+  /* ---------- 罚钱抽签 ---------- */
   .cards{display:flex;flex-direction:column;gap:12px}
   .opt{
     display:flex;align-items:center;gap:16px;
-    background:var(--card);
-    border:2px solid transparent;
-    border-radius:20px;
+    background:var(--card);border:2px solid transparent;border-radius:20px;
     padding:18px 20px;
     box-shadow:0 1px 3px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.10);
     transition:transform .22s cubic-bezier(.22,.61,.36,1), border-color .22s, background .22s, box-shadow .22s, opacity .18s;
   }
-  .dot{
-    width:12px;height:12px;border-radius:50%;flex:none;
-    background:var(--dot0);
-  }
+  .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--dot0)}
   .opt[data-index="1"] .dot{background:var(--dot1)}
   .opt[data-index="2"] .dot{background:var(--dot2)}
   .opt .t{font-size:19px;font-weight:600;letter-spacing:-.01em}
   .opt .d{margin-left:auto;font-size:11px;letter-spacing:1.6px;color:var(--muted);font-weight:600}
   .cards.drawing .opt:not(.active){opacity:.5;transform:scale(.985)}
-  .opt.active{
-    transform:scale(1.035);
-    border-color:var(--ink);
-    background:#F5F5F7;
-    box-shadow:0 10px 30px -12px rgba(0,0,0,.25);
-  }
+  .opt.active{transform:scale(1.035);border-color:var(--ink);background:#F5F5F7;box-shadow:0 10px 30px -12px rgba(0,0,0,.25)}
   .opt.win{
-    border-color:var(--red);
-    background:#FDF4F3;
+    border-color:var(--red);background:#FDF4F3;
     box-shadow:0 10px 30px -12px rgba(215,0,21,.18);
     animation:lockIn .55s cubic-bezier(.34,1.56,.64,1);
   }
-  @keyframes lockIn{
-    0%{transform:scale(1)}
-    45%{transform:scale(1.045)}
-    100%{transform:scale(1)}
-  }
   .opt.win .t{color:var(--red)}
   .opt.win .d{color:var(--red);opacity:.6}
+  @keyframes lockIn{0%{transform:scale(1)}45%{transform:scale(1.045)}100%{transform:scale(1)}}
 
   .primary{
-    border:none;cursor:pointer;
-    background:var(--blue);color:#fff;
+    border:none;cursor:pointer;background:var(--ink);color:#fff;
     font-family:inherit;font-size:18px;font-weight:600;letter-spacing:.02em;
     padding:18px;border-radius:999px;
     box-shadow:0 8px 24px -8px rgba(0,0,0,.35);
-    transition:transform .12s, background .18s, box-shadow .18s, opacity .18s;
+    transition:transform .12s, background .18s, opacity .18s;
   }
   .primary:hover{background:#000}
   .primary:active{transform:scale(.985)}
   .primary:disabled{opacity:.5;cursor:default;box-shadow:none}
 
   .result{
-    background:var(--card);
-    border-radius:28px;
-    padding:34px 24px 24px;
-    text-align:center;
+    background:var(--card);border-radius:28px;padding:34px 24px 24px;
+    text-align:center;position:relative;
     box-shadow:0 2px 6px rgba(0,0,0,.04),0 24px 60px -24px rgba(0,0,0,.18);
-    position:relative;
   }
-  .r-label,.r-name,.r-amount,.r-joke,.r-meta,.actions{
-    animation:fadeUp .55s cubic-bezier(.16,1,.3,1) both;
-  }
-  .r-label{animation-delay:.12s}
-  .r-name{animation-delay:.18s}
-  .r-amount{animation-delay:.24s}
-  .r-joke{animation-delay:.27s}
+  .r-label,.r-name,.r-amount,.r-joke,.r-meta,.actions{animation:fadeUp .55s cubic-bezier(.16,1,.3,1) both}
+  .r-label{animation-delay:.10s}
+  .r-name{animation-delay:.16s}
+  .r-amount{animation-delay:.22s}
+  .r-joke{animation-delay:.26s}
   .r-meta{animation-delay:.30s}
   .actions{animation-delay:.36s}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  .hidden{display:none!important}
 
   .badge{
-    width:76px;height:76px;border-radius:50%;
-    margin:0 auto 18px;
-    display:grid;place-items:center;
-    background:var(--red);color:#fff;
+    width:76px;height:76px;border-radius:50%;margin:0 auto 18px;
+    display:grid;place-items:center;background:var(--red);color:#fff;
     font-size:30px;font-weight:700;
     box-shadow:0 12px 28px -10px rgba(215,0,21,.35);
     transform:scale(.5);opacity:0;
@@ -136,36 +119,18 @@
     78%{transform:scale(.97) rotate(-1deg);opacity:1}
     100%{transform:scale(1) rotate(0);opacity:1}
   }
-
   .r-label{font-size:13px;color:var(--muted);font-weight:500}
-  .r-name{
-    margin-top:6px;
-    font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;
-  }
-  .r-name.win-red{color:var(--red)}
-  .r-amount{
-    margin-top:4px;
-    font-size:24px;font-weight:600;color:var(--red);letter-spacing:.02em;
-  }
-  .r-joke{
-    margin-top:10px;
-    font-size:13px;font-weight:600;letter-spacing:3px;color:var(--muted);
-  }
-  .r-meta{
-    margin-top:16px;
-    display:flex;justify-content:center;gap:18px;flex-wrap:wrap;
-    font-size:12px;color:var(--muted);
-    border-top:1px solid var(--line);
-    padding-top:16px;
-  }
+  .r-name{margin-top:6px;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .r-amount{margin-top:4px;font-size:24px;font-weight:600;color:var(--red);letter-spacing:.02em}
+  .r-joke{margin-top:10px;font-size:13px;font-weight:600;letter-spacing:3px;color:var(--muted)}
+  .r-meta{margin-top:16px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
   .r-meta .mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px;color:var(--ink)}
 
   .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
   .act{
-    flex:1;min-width:92px;
-    border:none;cursor:pointer;
+    flex:1;min-width:92px;border:none;cursor:pointer;
     background:var(--fill);color:var(--ink);
-    font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    font-family:inherit;font-size:13.5px;font-weight:600;
     padding:13px 10px;border-radius:999px;
     transition:background .18s, transform .12s;
   }
@@ -176,6 +141,44 @@
 
   footer{color:var(--muted);font-size:12px;line-height:1.7;text-align:center;padding:0 10px}
 
+  /* ---------- 双枪抽签 ---------- */
+  .controls{display:flex;flex-direction:column;gap:10px}
+  .ctl-row{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--card);border-radius:18px;padding:14px 18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04),0 8px 24px -14px rgba(0,0,0,.12);
+    font-size:15px;font-weight:600;
+  }
+  .stepper{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:999px;padding:5px}
+  .stepper button{
+    width:32px;height:32px;border:none;border-radius:50%;cursor:pointer;
+    background:#fff;color:var(--ink);font-size:18px;font-weight:600;line-height:1;
+    box-shadow:0 1px 2px rgba(0,0,0,.12);
+  }
+  .stepper span{min-width:22px;text-align:center;font-weight:700;font-size:16px}
+
+  .switch{position:relative;display:inline-block;width:52px;height:31px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .slider{position:absolute;inset:0;background:#E5E5EA;border-radius:999px;transition:.2s}
+  .switch .slider::before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+  .switch input:checked + .slider{background:#34C759}
+  .switch input:checked + .slider::before{transform:translateX(21px)}
+
+  .loadout{display:flex;flex-direction:column;gap:12px}
+  .player{
+    background:var(--card);border-radius:22px;padding:16px 18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04),0 10px 30px -16px rgba(0,0,0,.14);
+    animation:petFade .45s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes petFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .p-index{font-size:12px;font-weight:600;letter-spacing:1.2px;color:var(--muted);margin-bottom:10px}
+  .p-guns{display:flex;align-items:stretch;gap:10px}
+  .gun{flex:1;background:var(--fill);border-radius:16px;padding:12px 14px;min-width:0}
+  .gun b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gun span{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+  .p-plus{display:grid;place-items:center;color:var(--muted);font-size:16px;font-weight:600;flex:none;width:14px}
+  .loadout-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+
   .toast{
     position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);
     background:rgba(29,29,31,.92);color:#fff;
@@ -185,8 +188,6 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
   }
@@ -194,57 +195,108 @@
 </head>
 <body>
 <main>
-  <header>
-    <div class="kicker">PUBG · Penalty Draw</div>
-    <h1>本局<em>罚款单</em></h1>
-    <p class="sub">打完看结算，抽中哪一项，该项数据最低的人发 5 毛。</p>
-  </header>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="penalty">罚钱抽签</button>
+    <button class="tab" data-tab="guns">双枪抽签</button>
+  </nav>
 
-  <section class="cards" id="cards">
-    <div class="opt" data-index="0"><span class="dot"></span><span class="t">击杀最少</span><span class="d">KILLS</span></div>
-    <div class="opt" data-index="1"><span class="dot"></span><span class="t">助攻最少</span><span class="d">ASSIST</span></div>
-    <div class="opt" data-index="2"><span class="dot"></span><span class="t">伤害最少</span><span class="d">DAMAGE</span></div>
+  <!-- ========== 罚钱抽签 ========== -->
+  <section id="panel-penalty">
+    <header>
+      <div class="kicker">PUBG · Penalty Draw</div>
+      <h1>本局<em>罚款单</em></h1>
+      <p class="sub">打完看结算，抽中哪一项，该项数据最低的人发 5 毛。</p>
+    </header>
+
+    <div style="display:flex;flex-direction:column;gap:24px;margin-top:24px">
+      <section class="cards" id="cards">
+        <div class="opt" data-index="0"><span class="dot"></span><span class="t">击杀最少</span><span class="d">KILLS</span></div>
+        <div class="opt" data-index="1"><span class="dot"></span><span class="t">助攻最少</span><span class="d">ASSIST</span></div>
+        <div class="opt" data-index="2"><span class="dot"></span><span class="t">伤害最少</span><span class="d">DAMAGE</span></div>
+      </section>
+
+      <button class="primary" id="drawBtn">开 抽</button>
+
+      <section class="result hidden" id="receipt">
+        <div class="badge" id="stamp">罚</div>
+        <div class="r-label">本局抽中</div>
+        <div class="r-name" id="rName">—</div>
+        <div class="r-amount" id="rAmount">¥ 0.50</div>
+        <div class="r-joke">玩不起没爹</div>
+        <div class="r-meta">
+          <span>时间 <span class="mono" id="rTime">—</span></span>
+          <span>校验码 <span class="mono" id="rCode">—</span></span>
+        </div>
+        <div class="actions">
+          <button class="act primary-act" id="copyLink">复制链接</button>
+          <button class="act" id="copyText">复制结果</button>
+          <button class="act" id="again">再来一局</button>
+        </div>
+      </section>
+    </div>
+
+    <footer style="margin-top:22px">
+      结果写入链接，谁打开都看到同一张罚款单<br />
+      发到群里，全员同步核对
+    </footer>
   </section>
 
-  <button class="primary" id="drawBtn">开 抽</button>
+  <!-- ========== 双枪抽签 ========== -->
+  <section id="panel-guns" class="hidden">
+    <header>
+      <div class="kicker">PUBG · Loadout Draw</div>
+      <h1>本局<em>配枪单</em></h1>
+      <p class="sub">每人随机两把：一把远程、一把近战，队友之间不重复。</p>
+    </header>
 
-  <section class="result hidden" id="receipt">
-    <div class="badge" id="stamp">罚</div>
-    <div class="r-label">本局抽中</div>
-    <div class="r-name" id="rName">—</div>
-    <div class="r-amount" id="rAmount">¥ 0.50</div>
-    <div class="r-joke">玩不起没爹</div>
-    <div class="r-meta">
-      <span>时间 <span class="mono" id="rTime">—</span></span>
-      <span>校验码 <span class="mono" id="rCode">—</span></span>
+    <div style="display:flex;flex-direction:column;gap:24px;margin-top:24px">
+      <section class="controls">
+        <div class="ctl-row">
+          <span>队伍人数</span>
+          <div class="stepper">
+            <button id="minus" aria-label="减少人数">−</button>
+            <span id="count">4</span>
+            <button id="plus" aria-label="增加人数">+</button>
+          </div>
+        </div>
+        <div class="ctl-row">
+          <span>排除空投枪</span>
+          <label class="switch"><input type="checkbox" id="noAirdrop" /><span class="slider"></span></label>
+        </div>
+      </section>
+
+      <button class="primary" id="gunBtn">开 抽</button>
+
+      <section class="loadout hidden" id="loadout"></section>
+
+      <section class="loadout-actions hidden" id="gunActions">
+        <button class="act primary-act" id="gCopyLink">复制链接</button>
+        <button class="act" id="gCopyText">复制结果</button>
+        <button class="act" id="gAgain">再来一局</button>
+      </section>
     </div>
-    <div class="actions">
-      <button class="act primary-act" id="copyLink">复制链接</button>
-      <button class="act" id="copyText">复制结果</button>
-      <button class="act" id="again">再来一局</button>
-    </div>
+
+    <footer style="margin-top:22px">
+      一把远程（步枪 / 狙击 / 机枪）+ 一把近战（冲锋 / 霰弹）<br />
+      结果写入链接，谁打开都是同一张配枪单
+    </footer>
   </section>
 
-  <footer>
-    结果写入链接，谁打开都看到同一张罚款单<br />
-    发到群里，全员同步核对
-  </footer>
+  <div class="toast" id="toast"></div>
 </main>
-<div class="toast" id="toast"></div>
 
 <script>
 (function(){
   'use strict';
 
-  var NAMES = ['击杀最少', '助攻最少', '伤害最少'];
-  var CODE_NAMES = ['KILLS', 'ASSIST', 'DAMAGE'];
   var $ = function(id){ return document.getElementById(id); };
-  var opts = Array.prototype.slice.call(document.querySelectorAll('.opt'));
-  var drawBtn = $('drawBtn');
-  var receipt = $('receipt');
-  var badge = $('stamp');
-  var busy = false;
-
+  var toastEl = $('toast');
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+  }
   function encode(obj){
     var json = JSON.stringify(obj);
     var b64 = btoa(unescape(encodeURIComponent(json)));
@@ -253,16 +305,8 @@
   function decode(str){
     try{
       var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-      var json = decodeURIComponent(escape(atob(b64)));
-      return JSON.parse(json);
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
     }catch(e){ return null; }
-  }
-  function toast(msg){
-    var el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(function(){ el.classList.remove('show'); }, 1600);
   }
   function fmtTime(ts){
     var d = new Date(ts);
@@ -272,94 +316,27 @@
   function codeHex(n){
     return (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
   }
-
-  // 公平随机：拒绝采样，三项严格等概率
-  function fairRandom3(){
+  // 公平随机整数 [0, n)
+  function randInt(n){
+    if(n <= 0) return 0;
     var buf = new Uint32Array(1);
-    var MAX = 0xFFFFFFFF;
-    var LIMIT = MAX - (MAX % 3);
+    var max = Math.floor(0x100000000 / n) * n;
     var x;
-    do{ crypto.getRandomValues(buf); x = buf[0]; }while(x >= LIMIT);
-    return { value: x, index: x % 3 };
+    do{ crypto.getRandomValues(buf); x = buf[0]; }while(x >= max);
+    return x % n;
   }
-
-  function renderResult(data, opts2){
-    var idx = data.p | 0;
-    $('rName').textContent = NAMES[idx];
-    $('rTime').textContent = fmtTime(data.t);
-    $('rCode').textContent = codeHex(data.c || 0);
-    $('cards').classList.remove('drawing');
-    opts.forEach(function(el, i){
-      el.classList.remove('active');
-      el.classList.toggle('win', i === idx);
-    });
-    receipt.classList.remove('hidden');
-    if(navigator.vibrate){ try{ navigator.vibrate([12, 40, 70]); }catch(e){} }
-    drawBtn.textContent = '再 抽 一 次';
-    drawBtn.disabled = false;
-    busy = false;
-    badge.classList.remove('show');
-    void badge.offsetWidth;
-    setTimeout(function(){ badge.classList.add('show'); }, 260);
-    if(opts2 && opts2.scroll){
-      setTimeout(function(){ receipt.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 40);
+  function shuffle(a){
+    for(var i = a.length - 1; i > 0; i--){
+      var j = randInt(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
     }
+    return a;
   }
-
-  function startDraw(){
-    if(busy) return;
-    busy = true;
-    receipt.classList.add('hidden');
-    badge.classList.remove('show');
-    opts.forEach(function(el){ el.classList.remove('win', 'active'); });
-    $('cards').classList.add('drawing');
-    drawBtn.disabled = true;
-    drawBtn.textContent = '抽 签 中';
-
-    var r = fairRandom3();
-    var data = { v: 1, t: Date.now(), p: r.index, c: r.value };
-
-    var seq = [];
-    var total = 14 + r.index;
-    for(var k = 0; k < total; k++) seq.push(k % 3);
-    if(seq[seq.length - 1] !== r.index) seq.push(r.index);
-
-    var delay = 55;
-    var i = 0;
-    function tick(){
-      opts.forEach(function(el){ el.classList.remove('active'); });
-      opts[seq[i]].classList.add('active');
-      i++;
-      if(i < seq.length){
-        delay = Math.min(delay * 1.18, 240);
-        setTimeout(tick, delay);
-      }else{
-        setTimeout(function(){
-          history.replaceState(null, '', '#' + encode(data));
-          renderResult(data, { scroll: true });
-        }, 400);
-      }
-    }
-    tick();
-  }
-
-  function loadFromHash(){
-    var m = (location.hash || '').match(/^#(.+)$/);
-    if(!m) return false;
-    var data = decode(m[1]);
-    if(!data || typeof data.p !== 'number' || [0, 1, 2].indexOf(data.p) < 0) return false;
-    if(!data.t) data.t = Date.now();
-    renderResult(data, { scroll: false });
-    return true;
-  }
-
   function copy(text, okMsg){
     function done(){ toast(okMsg || '已复制'); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
-    }else{
-      fallbackCopy(text); done();
-    }
+    }else{ fallbackCopy(text); done(); }
   }
   function fallbackCopy(text){
     var ta = document.createElement('textarea');
@@ -369,48 +346,298 @@
     ta.remove();
   }
 
-  function buildText(){
-    var data = decode(location.hash.replace(/^#/, ''));
-    if(!data) return '';
+  // ================= 标签页 =================
+  function showTab(name){
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    $('panel-penalty').classList.toggle('hidden', name !== 'penalty');
+    $('panel-guns').classList.toggle('hidden', name !== 'guns');
+  }
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      var name = t.dataset.tab;
+      history.replaceState(null, '', location.pathname);
+      showTab(name);
+    });
+  });
+
+  // ================= 罚钱抽签 =================
+  var P_NAMES = ['击杀最少', '助攻最少', '伤害最少'];
+  var opts = Array.prototype.slice.call(document.querySelectorAll('.opt'));
+  var drawBtn = $('drawBtn');
+  var receipt = $('receipt');
+  var badge = $('stamp');
+  var pBusy = false;
+
+  function renderPenalty(data, o){
     var idx = data.p | 0;
-    return [
+    $('rName').textContent = P_NAMES[idx];
+    $('rTime').textContent = fmtTime(data.t);
+    $('rCode').textContent = codeHex(data.c || 0);
+    $('cards').classList.remove('drawing');
+    opts.forEach(function(el, i){ el.classList.remove('active'); el.classList.toggle('win', i === idx); });
+    receipt.classList.remove('hidden');
+    drawBtn.textContent = '再 抽 一 次';
+    drawBtn.disabled = false;
+    pBusy = false;
+    badge.classList.remove('show');
+    void badge.offsetWidth;
+    setTimeout(function(){ badge.classList.add('show'); }, 260);
+    if(o && o.scroll){ setTimeout(function(){ receipt.scrollIntoView({ behavior:'smooth', block:'center' }); }, 40); }
+  }
+
+  function startPenalty(){
+    if(pBusy) return;
+    pBusy = true;
+    receipt.classList.add('hidden');
+    badge.classList.remove('show');
+    opts.forEach(function(el){ el.classList.remove('win', 'active'); });
+    $('cards').classList.add('drawing');
+    drawBtn.disabled = true;
+    drawBtn.textContent = '抽 签 中';
+
+    var buf = new Uint32Array(1);
+    var x;
+    do{ crypto.getRandomValues(buf); x = buf[0]; }while(x >= 0xFFFFFFFF);
+    var idx = x % 3;
+    var data = { v:1, t:Date.now(), p:idx, c:x };
+
+    var seq = [];
+    var total = 14 + idx;
+    for(var k = 0; k < total; k++) seq.push(k % 3);
+    if(seq[seq.length - 1] !== idx) seq.push(idx);
+
+    var delay = 55, i = 0;
+    function tick(){
+      opts.forEach(function(el){ el.classList.remove('active'); });
+      opts[seq[i]].classList.add('active');
+      i++;
+      if(i < seq.length){
+        delay = Math.min(delay * 1.18, 240);
+        setTimeout(tick, delay);
+      }else{
+        setTimeout(function(){
+          history.replaceState(null, '', '#p=' + encode(data));
+          renderPenalty(data, { scroll:true });
+        }, 400);
+      }
+    }
+    tick();
+  }
+
+  function loadPenalty(payload){
+    var data = decode(payload);
+    if(!data || typeof data.p !== 'number' || [0,1,2].indexOf(data.p) < 0) return false;
+    if(!data.t) data.t = Date.now();
+    renderPenalty(data, { scroll:false });
+    return true;
+  }
+
+  drawBtn.addEventListener('click', startPenalty);
+  $('again').addEventListener('click', function(){
+    history.replaceState(null, '', location.pathname);
+    receipt.classList.add('hidden');
+    badge.classList.remove('show');
+    opts.forEach(function(el){ el.classList.remove('win', 'active'); });
+    drawBtn.textContent = '开 抽';
+    drawBtn.disabled = false;
+    pBusy = false;
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+  $('copyLink').addEventListener('click', function(){
+    if(location.hash.indexOf('#p=') !== 0){ toast('先抽一次'); return; }
+    copy(location.href, '链接已复制，发群里吧');
+  });
+  $('copyText').addEventListener('click', function(){
+    var data = decode((location.hash || '').replace(/^#p=/, ''));
+    if(!data){ toast('先抽一次'); return; }
+    var idx = data.p | 0;
+    copy([
       '【本局罚款单】',
-      '事由：' + NAMES[idx] + '（' + CODE_NAMES[idx] + '）',
+      '事由：' + P_NAMES[idx],
       '对象：该项数据最低的人',
       '金额：¥0.50',
       '玩不起没爹',
       '时间：' + fmtTime(data.t),
       '校验码：' + codeHex(data.c || 0),
       '链接：' + location.href
-    ].join('\n');
+    ].join('\n'), '结果已复制');
+  });
+
+  // ================= 双枪抽签 =================
+  var GUNS = {
+    AR:  { name:'突击步枪', list:['M416','AKM','SCAR-L','M16A4','Beryl M762','G36C','QBZ95','ACE32','Mk47 Mutant','Groza','AUG','FAMAS','K2'] },
+    DMR: { name:'精确射手步枪', list:['Mini14','SKS','SLR','VSS','QBU','Mk12','Dragunov'] },
+    SR:  { name:'狙击枪', list:['Kar98k','M24','Mosin-Nagant','Win94','AWM','Lynx AMR'] },
+    SMG: { name:'冲锋枪', list:['UMP45','Vector','Micro UZI','Tommy Gun','PP-19 Bizon','MP5K','P90','JS9'] },
+    SG:  { name:'霰弹枪', list:['S686','S1897','S12K','DBS','M1014','O12'] },
+    LMG: { name:'轻机枪', list:['M249','DP-28','MG3'] }
+  };
+  var AIRDROP = { 'Groza':1,'AUG':1,'FAMAS':1,'AWM':1,'Lynx AMR':1,'M249':1,'P90':1,'MG3':1 };
+  var FAR = ['AR','DMR','SR','LMG'];
+  var NEAR = ['SMG','SG'];
+
+  var gunCount = 4;
+  var gBusy = false;
+
+  function pickGun(cats, used, noAir){
+    var cand = [];
+    cats.forEach(function(cat){
+      GUNS[cat].list.forEach(function(gun){
+        if(used[gun]) return;
+        if(noAir && AIRDROP[gun]) return;
+        cand.push({ cat:cat, gun:gun });
+      });
+    });
+    if(!cand.length){
+      // 池子不够了，退一步允许重复
+      cats.forEach(function(cat){
+        GUNS[cat].list.forEach(function(gun){
+          if(noAir && AIRDROP[gun]) return;
+          cand.push({ cat:cat, gun:gun });
+        });
+      });
+    }
+    if(!cand.length) return null;
+    return cand[randInt(cand.length)];
   }
 
-  drawBtn.addEventListener('click', startDraw);
+  function buildLoadout(count, noAir){
+    var used = {};
+    var out = [];
+    for(var i = 0; i < count; i++){
+      var far = pickGun(FAR, used, noAir);
+      if(far) used[far.gun] = 1;
+      var near = pickGun(NEAR, used, noAir);
+      if(near) used[near.gun] = 1;
+      out.push([far, near]);
+    }
+    return out;
+  }
 
-  $('again').addEventListener('click', function(){
-    history.replaceState(null, '', location.pathname + location.search);
-    receipt.classList.add('hidden');
-    badge.classList.remove('show');
-    opts.forEach(function(el){ el.classList.remove('win', 'active'); });
-    drawBtn.textContent = '开 抽';
-    drawBtn.disabled = false;
-    busy = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  function renderGuns(data, o){
+    var box = $('loadout');
+    box.innerHTML = '';
+    data.a.forEach(function(pair, i){
+      var p = document.createElement('div');
+      p.className = 'player';
+      p.style.animationDelay = (i * 70) + 'ms';
+
+      var idx = document.createElement('div');
+      idx.className = 'p-index';
+      idx.textContent = (i + 1) + ' 号位';
+      p.appendChild(idx);
+
+      var row = document.createElement('div');
+      row.className = 'p-guns';
+      pair.forEach(function(g, gi){
+        if(gi === 1){
+          var plus = document.createElement('div');
+          plus.className = 'p-plus';
+          plus.textContent = '+';
+          row.appendChild(plus);
+        }
+        var card = document.createElement('div');
+        card.className = 'gun';
+        var b = document.createElement('b');
+        b.textContent = g ? g.gun : '—';
+        var s = document.createElement('span');
+        s.textContent = g ? GUNS[g.cat].name : '';
+        card.appendChild(b); card.appendChild(s);
+        row.appendChild(card);
+      });
+      p.appendChild(row);
+      box.appendChild(p);
+    });
+    box.classList.remove('hidden');
+    $('gunActions').classList.remove('hidden');
+    $('gunBtn').textContent = '再 抽 一 次';
+    $('gunBtn').disabled = false;
+    gBusy = false;
+    $('count').textContent = data.n;
+    $('noAirdrop').checked = !!data.e;
+    if(o && o.scroll){ setTimeout(function(){ box.scrollIntoView({ behavior:'smooth', block:'start' }); }, 40); }
+  }
+
+  function startGuns(){
+    if(gBusy) return;
+    gBusy = true;
+    $('loadout').classList.add('hidden');
+    $('gunActions').classList.add('hidden');
+    $('gunBtn').disabled = true;
+    $('gunBtn').textContent = '抽 签 中';
+
+    var noAir = $('noAirdrop').checked;
+    var data = {
+      v:1, t:Date.now(), n:gunCount, e:noAir ? 1 : 0,
+      a: buildLoadout(gunCount, noAir)
+    };
+    setTimeout(function(){
+      history.replaceState(null, '', '#g=' + encode(data));
+      renderGuns(data, { scroll:true });
+    }, 550);
+  }
+
+  function loadGuns(payload){
+    var data = decode(payload);
+    if(!data || !Array.isArray(data.a)) return false;
+    if(!data.n) data.n = data.a.length;
+    gunCount = data.n;
+    renderGuns(data, { scroll:false });
+    return true;
+  }
+
+  $('minus').addEventListener('click', function(){
+    if(gunCount > 1){ gunCount--; $('count').textContent = gunCount; }
   });
-
-  $('copyLink').addEventListener('click', function(){
-    if(!location.hash || location.hash === '#'){ toast('先抽一次'); return; }
+  $('plus').addEventListener('click', function(){
+    if(gunCount < 8){ gunCount++; $('count').textContent = gunCount; }
+  });
+  $('gunBtn').addEventListener('click', startGuns);
+  $('gAgain').addEventListener('click', function(){
+    history.replaceState(null, '', location.pathname);
+    $('loadout').classList.add('hidden');
+    $('gunActions').classList.add('hidden');
+    $('gunBtn').textContent = '开 抽';
+    $('gunBtn').disabled = false;
+    gBusy = false;
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+  $('gCopyLink').addEventListener('click', function(){
+    if(location.hash.indexOf('#g=') !== 0){ toast('先抽一次'); return; }
     copy(location.href, '链接已复制，发群里吧');
   });
-  $('copyText').addEventListener('click', function(){
-    var t = buildText();
-    if(!t){ toast('先抽一次'); return; }
-    copy(t, '结果已复制');
+  $('gCopyText').addEventListener('click', function(){
+    var data = decode((location.hash || '').replace(/^#g=/, ''));
+    if(!data){ toast('先抽一次'); return; }
+    var lines = ['【本局配枪单】'];
+    data.a.forEach(function(pair, i){
+      var parts = pair.filter(Boolean).map(function(g){ return g.gun + '（' + GUNS[g.cat].name + '）'; });
+      lines.push((i + 1) + ' 号位：' + parts.join(' + '));
+    });
+    lines.push('时间：' + fmtTime(data.t));
+    lines.push('链接：' + location.href);
+    copy(lines.join('\n'), '结果已复制');
   });
 
-  window.addEventListener('hashchange', function(){ loadFromHash(); });
+  // ================= 路由 =================
+  function route(){
+    var h = location.hash || '';
+    if(h.indexOf('#g=') === 0){ showTab('guns'); loadGuns(h.slice(3)); return; }
+    if(h.indexOf('#p=') === 0){ showTab('penalty'); loadPenalty(h.slice(3)); return; }
+    if(h.length > 1){
+      // 兼容旧链接
+      showTab('penalty');
+      loadPenalty(h.slice(1));
+      return;
+    }
+    // 无 hash：保持当前标签，默认罚钱
+    if(!document.querySelector('.tab.active')) showTab('penalty');
+  }
 
-  loadFromHash();
+  window.addEventListener('hashchange', route);
+  route();
 })();
 </script>
 </body>
