@@ -50,10 +50,10 @@
     background:linear-gradient(180deg,var(--panel),var(--panel-2));
     border:1px solid var(--line);
     border-radius:16px;
-    padding:16px;
+    padding:18px 16px;
     display:flex;
     align-items:center;
-    gap:14px;
+    gap:16px;
     transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
     overflow:hidden;
   }
@@ -70,18 +70,12 @@
     box-shadow:0 0 0 1px var(--gold-2),0 10px 40px rgba(240,165,0,.28);
   }
   .emoji{
-    width:52px;height:52px;flex:none;display:grid;place-items:center;
-    font-size:26px;border-radius:12px;background:#0e1116;border:1px solid var(--line);
+    width:56px;height:56px;flex:none;display:grid;place-items:center;
+    font-size:28px;border-radius:13px;background:#0e1116;border:1px solid var(--line);
   }
   .meta{flex:1;min-width:0}
-  .name{font-size:16px;font-weight:700;letter-spacing:.3px}
-  .tip{margin-top:3px;font-size:12px;color:var(--dim)}
-  input.player{
-    margin-top:8px;width:100%;
-    background:#0e1116;border:1px solid var(--line);border-radius:9px;
-    color:var(--text);padding:8px 10px;font-size:14px;outline:none;
-  }
-  input.player:focus{border-color:var(--gold)}
+  .name{font-size:18px;font-weight:800;letter-spacing:.4px}
+  .tip{margin-top:4px;font-size:12px;color:var(--dim)}
   .btn{
     border:none;border-radius:14px;cursor:pointer;font-family:inherit;
     font-weight:800;letter-spacing:2px;transition:transform .1s,filter .15s;
@@ -101,12 +95,12 @@
   }
   .hidden{display:none!important}
   .result .label{font-size:12px;color:var(--dim);letter-spacing:2px}
-  .result .big{font-size:22px;font-weight:800}
-  .result .who{font-size:18px;font-weight:800;color:var(--gold-2);word-break:break-all}
+  .result .big{font-size:26px;font-weight:800}
+  .result .who{font-size:16px;color:var(--dim)}
   .result .tag{
-    display:inline-block;padding:4px 10px;border-radius:9px;
+    display:inline-block;padding:5px 12px;border-radius:9px;
     background:rgba(229,72,77,.12);color:#ff8b8f;border:1px solid rgba(229,72,77,.35);
-    font-size:13px;font-weight:700;width:fit-content;
+    font-size:14px;font-weight:800;width:fit-content;
   }
   .meta-row{
     display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim);
@@ -143,7 +137,6 @@
       <div class="meta">
         <div class="name">击杀最少</div>
         <div class="tip">本局击杀数最低的人</div>
-        <input class="player" data-index="0" placeholder="谁最少？（可留空）" maxlength="12" autocomplete="off" />
       </div>
     </div>
     <div class="card" data-index="1">
@@ -151,7 +144,6 @@
       <div class="meta">
         <div class="name">助攻最少</div>
         <div class="tip">本局助攻数最低的人</div>
-        <input class="player" data-index="1" placeholder="谁最少？（可留空）" maxlength="12" autocomplete="off" />
       </div>
     </div>
     <div class="card" data-index="2">
@@ -159,7 +151,6 @@
       <div class="meta">
         <div class="name">伤害最少</div>
         <div class="tip">本局伤害值最低的人</div>
-        <input class="player" data-index="2" placeholder="谁最少？（可留空）" maxlength="12" autocomplete="off" />
       </div>
     </div>
   </section>
@@ -169,8 +160,8 @@
   <section class="result hidden" id="result">
     <div class="label">本局抽中</div>
     <div class="big" id="rName">—</div>
-    <div class="who" id="rWho"></div>
-    <div class="tag" id="rTag">发 5 毛</div>
+    <div class="who" id="rWho">该项数据最低的人发 5 毛</div>
+    <div class="tag" id="rTag">罚 5 毛</div>
     <div class="meta-row">
       <span>时间 <span class="code" id="rTime">—</span></span>
       <span>抽签码 <span class="code" id="rCode">—</span></span>
@@ -196,7 +187,6 @@
   var NAMES = ['击杀最少', '助攻最少', '伤害最少'];
   var $ = function(id){ return document.getElementById(id); };
   var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var inputs = Array.prototype.slice.call(document.querySelectorAll('input.player'));
   var drawBtn = $('drawBtn');
   var resultBox = $('result');
   var busy = false;
@@ -245,15 +235,12 @@
 
   // ---------- 渲染结果 ----------
   function renderResult(data, opts){
-    var names = data.n || ['', '', ''];
     var idx = data.p | 0;
     $('rName').textContent = NAMES[idx];
-    var who = (names[idx] || '').trim();
-    $('rWho').textContent = who || '该项数据最低的人';
-    $('rTag').textContent = '发 5 毛';
+    $('rWho').textContent = '该项数据最低的人发 5 毛';
+    $('rTag').textContent = '罚 5 毛';
     $('rTime').textContent = fmtTime(data.t);
     $('rCode').textContent = codeHex(data.c || 0);
-    inputs.forEach(function(inp, i){ inp.value = names[i] || ''; });
     cards.forEach(function(c, i){
       c.classList.remove('active');
       c.classList.toggle('win', i === idx);
@@ -279,8 +266,7 @@
     drawBtn.textContent = '抽 签 中…';
 
     var r = fairRandom3();
-    var names = inputs.map(function(i){ return i.value.trim(); });
-    var data = { v: 1, t: Date.now(), n: names, p: r.index, c: r.value };
+    var data = { v: 1, t: Date.now(), p: r.index, c: r.value };
 
     // 动画：快速轮换高亮，逐渐变慢，最后停在结果上
     var seq = [];
@@ -343,13 +329,9 @@
     var data = decode(location.hash.replace(/^#/, ''));
     if(!data) return '';
     var idx = data.p | 0;
-    var who = (data.n && data.n[idx] || '').trim();
-    var line = who
-      ? '本局罚：' + NAMES[idx] + ' —— ' + who + ' 发 5 毛'
-      : '本局罚：' + NAMES[idx] + '，该项最低的人发 5 毛';
     return [
       '【PUBG 罚钱抽签】',
-      line,
+      '本局罚：' + NAMES[idx] + '，该项数据最低的人发 5 毛',
       '时间：' + fmtTime(data.t),
       '抽签码：' + codeHex(data.c || 0),
       '结果链接：' + location.href
